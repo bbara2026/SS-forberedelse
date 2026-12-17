@@ -82,7 +82,7 @@ button:hover,.system-link:hover{border-color:var(--accent)}
 }
 .refresh-app-button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .refresh-app-button:active{transform:scale(.98)}
-.lesson-top-button{display:inline-flex;align-items:center;gap:7px;margin:0 0 16px;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.lesson-top-button:active{transform:scale(.98)}details.lesson{scroll-margin-top:16px}
+.floating-lesson-top{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:9999;width:54px;height:54px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--accent);box-shadow:0 4px 16px rgba(0,0,0,.24);font:700 29px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}.floating-lesson-top[hidden]{display:none!important}.floating-lesson-top:active{transform:scale(.94)}details.lesson{scroll-margin-top:16px}
 
 .lesson-body .content-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.94em;line-height:1.45}.lesson-body .content-table th,.lesson-body .content-table td{padding:9px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border-color,rgba(128,128,128,.25))}.lesson-body .content-table th{font-weight:700;background:var(--surface-2,rgba(128,128,128,.08))}.lesson-body .content-table tr:last-child td{border-bottom:0}</style><meta content="Medicinsk læringsplatform med anatomi, fysiologi og sygdomslære på ambulancefagligt niveau." name="description"/></head><body><div class="all"><div class="wrap">
 <header class="top"><div class="brand"><div class="logo">✚</div><div>MEDICAL LEARNING<small>COMPANION · AMBULANCEFAGLIG UNDERVISNING</small></div></div><div aria-label="Vælg farvetema" class="theme-toggle" role="group">
@@ -1229,7 +1229,7 @@ button:hover,.system-link:hover{border-color:var(--accent)}
 <div class="clinical"><strong>Klinisk og præhospital betydning</strong><p>Beskyt patienten mod skader, tag tid på anfaldet, og forsøg ikke at holde bevægelserne tilbage eller putte noget i munden. Vurder ABCDE og vejrtrækning, mål blodsukker efter gældende praksis, og undersøg mulige udløsende årsager. Vær særligt opmærksom på langvarige anfald, gentagne anfald uden opvågning, første anfald, graviditet, traume og vedvarende bevidsthedspåvirkning. Følg lokale retningslinjer.</p></div>
 <section class="key-points"><h4>Vigtige punkter</h4><ul><li>Et epileptisk anfald skyldes unormal elektrisk aktivitet i hjernen.</li><li>Fokale anfald starter i et afgrænset område; generaliserede anfald involverer begge hemisfærer fra starten.</li><li>Postiktal fase er perioden med træthed og forvirring efter anfaldet.</li><li>Et enkelt anfald er ikke det samme som epilepsi.</li><li>Feberkramper ses typisk hos små børn og er ikke automatisk tegn på epilepsi.</li><li>Status epilepticus: tonisk-klonisk anfald i mindst 5 minutter eller gentagne anfald uden genvundet bevidsthed.</li></ul></section></div></details></div></section>
 <footer aria-label="Appversion" class="app-version">
-  <span>Medical Learning Companion · Version 90</span>
+  <span>Medical Learning Companion · Version 91</span>
   <button class="refresh-app-button" data-force-reload type="button">↻ Opdater app</button>
 </footer>
 </div></div>
@@ -1248,32 +1248,35 @@ button:hover,.system-link:hover{border-color:var(--accent)}
     }
   });
 
-  // Keep only one lesson open at a time across all organ systems.
+  // Keep only one lesson open at a time and show a floating top arrow.
+  var activeLesson=null;
+  var lessonTopButton=document.createElement("button");
+  lessonTopButton.type="button";
+  lessonTopButton.className="floating-lesson-top";
+  lessonTopButton.setAttribute("aria-label","Til toppen af lektionen");
+  lessonTopButton.setAttribute("title","Til toppen af lektionen");
+  lessonTopButton.textContent="↑";
+  lessonTopButton.hidden=true;
+  document.body.appendChild(lessonTopButton);
+
   document.addEventListener("toggle",function(event){
-    var opened=event.target;
-    if(!opened.matches || !opened.matches("details.lesson") || !opened.open) return;
-    document.querySelectorAll("details.lesson[open]").forEach(function(other){
-      if(other!==opened) other.open=false;
-    });
+    var lesson=event.target;
+    if(!lesson.matches || !lesson.matches("details.lesson")) return;
+    if(lesson.open){
+      activeLesson=lesson;
+      document.querySelectorAll("details.lesson[open]").forEach(function(other){
+        if(other!==lesson) other.open=false;
+      });
+      lessonTopButton.hidden=false;
+    }else if(activeLesson===lesson){
+      activeLesson=null;
+      lessonTopButton.hidden=true;
+    }
   },true);
 
-  // Add a shortcut at the start of every opened lesson to return to its heading.
-  document.querySelectorAll("details.lesson .lesson-body").forEach(function(body){
-    if(body.querySelector("[data-lesson-top]")) return;
-    var button=document.createElement("button");
-    button.type="button";
-    button.className="lesson-top-button";
-    button.setAttribute("data-lesson-top","");
-    button.textContent="↑ Til toppen af lektionen";
-    body.insertBefore(button,body.firstChild);
-  });
-
-  document.addEventListener("click",function(event){
-    var topButton=event.target.closest("[data-lesson-top]");
-    if(!topButton) return;
-    var lesson=topButton.closest("details.lesson");
-    if(!lesson) return;
-    var heading=lesson.querySelector(":scope > summary");
+  lessonTopButton.addEventListener("click",function(){
+    if(!activeLesson || !activeLesson.open) return;
+    var heading=activeLesson.querySelector(":scope > summary");
     if(heading) heading.scrollIntoView({behavior:"smooth",block:"start"});
   });
 
