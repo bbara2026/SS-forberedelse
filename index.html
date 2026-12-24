@@ -91,6 +91,13 @@ button:hover,.system-link:hover{border-color:var(--accent)}
 <button aria-pressed="false" class="theme-choice" data-theme="dark" type="button">Mørk</button>
 </div></header>
 <main id="homeView">
+<section class="card"><h2>Hvad vil du åbne?</h2><p class="muted">Vælg den del af læringsappen, du vil bruge.</p><div class="system-links">
+<button aria-label="Åbn organsystemer" class="system-link category-button" data-organs type="button">🫀 Organsystemer<span>Anatomi, fysiologi og sygdomslære</span></button>
+<button aria-label="Åbn medicin vejledninger" class="system-link category-button" data-system="system-8" type="button">💊 Medicin vejledninger<span>Præhospitale medicinopslag</span></button>
+</div></section>
+</main>
+<main id="organsView" hidden>
+<div class="detail-nav"><button class="back-button" data-home type="button">← Tilbage til start</button></div>
 <section class="card"><h2>Organsystemer</h2><p class="muted">Vælg et organsystem for at åbne undervisningsmaterialet.</p><div class="system-links"><button aria-label="Åbn Hjerte og kredsløb, 13 lektioner" class="system-link category-button" data-system="system-0" type="button">❤️ Hjerte og kredsløb<span>13 lektioner</span></button><button aria-label="Åbn Lunger og respiration, 9 lektioner" class="system-link category-button" data-system="system-1" type="button">🫁 Lunger og respiration<span>9 lektioner</span></button><button aria-label="Åbn Nyrer og urinveje, 8 lektioner" class="system-link category-button" data-system="system-2" type="button">🫘 Nyrer og urinveje<span>8 lektioner</span></button><button aria-label="Åbn Hjernen og neurologi, 12 lektioner" class="system-link category-button" data-system="system-3" type="button">🧠 Hjernen og neurologi<span>12 lektioner</span></button><button aria-label="Åbn Fordøjelsessystemet, 17 lektioner" class="system-link category-button" data-system="system-4" type="button">🍽️ Fordøjelsessystemet<span>17 lektioner</span></button><button aria-label="Åbn Obstetrik, 14 lektioner" class="system-link category-button" data-system="system-5" type="button">🤰 Obstetrik<span>14 lektioner</span></button><button aria-label="Åbn Immunforsvaret, 6 lektioner" class="system-link category-button" data-system="system-6" type="button">🛡️ Immunforsvaret<span>6 lektioner</span></button><button aria-label="Åbn Algoritmer, 8 opslag" class="system-link category-button" data-system="system-7" type="button">🚑 Algoritmer<span>8 opslag</span></button></div></section>
 </main>
 
@@ -1389,12 +1396,14 @@ button:hover,.system-link:hover{border-color:var(--accent)}
 <div class="clinical"><strong>Præhospital anvendelse</strong><p>En høj score betyder ikke, at patienten med sikkerhed har en lungeemboli, og en lav score udelukker ikke nødvendigvis LE. Vurder patientens samlede kliniske tilstand, herunder RF, SpO₂, puls og blodtryk. Wells score er et supplement til den kliniske vurdering og ikke en selvstændig diagnose.</p></div></div></details>
 </div></section>
 
-<footer aria-label="Appversion" class="app-version"><span>Medical Learning Companion · Version 97</span><button class="refresh-app-button" data-force-reload type="button">↻ Opdater app</button></footer>
+<section class="system" id="system-8"><div class="detail-nav"><button class="back-button" data-home="" type="button">← Tilbage til start</button></div><div class="section-head"><span class="kicker">MEDICINOPSLAG</span><h2>Medicin vejledninger</h2><p>Præhospitale medicinopslag og hurtige vejledninger.</p></div><div class="card"><h3>Medicin vejledninger</h3><p class="muted">Her samler vi korte og overskuelige opslag om præhospital medicin. Indholdet kan bygges op med ét opslag pr. præparat.</p><p class="muted">Vælg de første præparater, der skal med i modulet, så kan vi opbygge vejledningerne i samme stil som resten af appen.</p></div></section>
+<footer aria-label="Appversion" class="app-version"><span>Medical Learning Companion · Version 98</span><button class="refresh-app-button" data-force-reload type="button">↻ Opdater app</button></footer>
 </div></div>
 <script>
 (function(){
   var root=document.querySelector(".all");
   var home=document.getElementById("homeView");
+  var organsView=document.getElementById("organsView");
   var systems=Array.prototype.slice.call(document.querySelectorAll(".system"));
   document.addEventListener("click",function(event){
     var refresh=event.target.closest("[data-force-reload]");
@@ -1440,6 +1449,7 @@ button:hover,.system-link:hover{border-color:var(--accent)}
 
   function showHome(){
     if(home){home.hidden=false;home.style.display="";}
+    if(organsView){organsView.hidden=true;organsView.style.display="none";}
     systems.forEach(function(s){
       s.classList.remove("active");
       s.hidden=true;
@@ -1447,10 +1457,17 @@ button:hover,.system-link:hover{border-color:var(--accent)}
     });
     window.scrollTo(0,0);
   }
+  function showOrgans(){
+    if(home){home.hidden=true;home.style.display="none";}
+    if(organsView){organsView.hidden=false;organsView.style.display="";}
+    systems.forEach(function(s){s.classList.remove("active");s.hidden=true;s.style.setProperty("display","none","important");});
+    window.scrollTo(0,0);
+  }
   function showSystem(id){
     var target=document.getElementById(id);
     if(!target) return;
     if(home){home.hidden=true;home.style.display="none";}
+    if(organsView){organsView.hidden=true;organsView.style.display="none";}
     systems.forEach(function(s){
       var active=(s===target);
       s.hidden=!active;
@@ -1464,6 +1481,8 @@ button:hover,.system-link:hover{border-color:var(--accent)}
   }
 
   document.addEventListener("click",function(event){
+    var organs=event.target.closest("[data-organs]");
+    if(organs){event.preventDefault();showOrgans();return;}
     var category=event.target.closest("[data-system]");
     if(category){
       event.preventDefault();
